@@ -6,7 +6,7 @@
 <title>피클팜 · 기분·무기력 자가 체크</title>
 <style>
   :root {
-    --bg: #f8faf8;
+    --bg: #f7faf8;
     --card: #ffffff;
     --ink: #18181b;
     --muted: #64748b;
@@ -17,74 +17,106 @@
     --warn-ink: #b91c1c;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; padding: 16px; }
-  .wrap { max-width: 680px; margin: 0 auto; }
-  .header { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
-  .badge { display: inline-block; font-size: 12px; font-weight: 700; color: var(--green); background: var(--green-soft); padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
-  h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
-  .sub { font-size: 13.5px; color: var(--muted); }
-  .qcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 15px 18px; margin-bottom: 10px; }
-  .qtitle { font-size: 14.5px; font-weight: 600; margin-bottom: 10px; }
-  .qdesc { font-size: 12.5px; color: var(--muted); margin: -6px 0 10px; }
-  .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  @media (max-width: 520px) { .opts { grid-template-columns: 1fr; } }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.45;
+    padding: 10px 12px 14px;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+
+  .brand { font-size: 11px; font-weight: 600; color: var(--muted); margin: 0 2px 8px; display: flex; gap: 6px; }
+  .brand b { color: var(--green); font-weight: 700; }
+
+  .top { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
+  .prev {
+    padding: 5px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff;
+    color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: border-color .15s;
+  }
+  .prev:hover:not(:disabled) { border-color: var(--green); }
+  .prev:disabled { opacity: .35; cursor: default; }
+  .track { flex: 1; height: 6px; background: #e4ebe6; border-radius: 999px; overflow: hidden; }
+  .track > i { display: block; height: 100%; width: 0; background: var(--green); border-radius: 999px; transition: width .22s ease; }
+  .count { font-size: 12px; font-weight: 700; color: var(--muted); min-width: 44px; text-align: right; }
+
+  .qcard {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 15px 15px;
+  }
+  .qtitle { font-size: 14px; font-weight: 700; margin-bottom: 9px; }
+  .qdesc { font-size: 11.5px; color: var(--muted); margin: -4px 0 9px; }
+
+  .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  @media (max-width: 380px) { .opts { grid-template-columns: 1fr; } }
   .opt-btn {
-    text-align: left; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px;
-    background: #fff; font-size: 13px; cursor: pointer; transition: all .15s; color: var(--ink);
+    text-align: left; padding: 10px 11px; border: 1px solid var(--line); border-radius: 9px;
+    background: #fff; font-size: 12.5px; line-height: 1.3; cursor: pointer;
+    transition: background .12s, border-color .12s, color .12s; color: var(--ink);
   }
   .opt-btn:hover { border-color: var(--green); background: #f4faf6; }
-  .opt-btn.active { border-color: var(--green); background: var(--green); color: #fff; font-weight: 600; }
-  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
-  .chip { padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 12.5px; cursor: pointer; }
-  .chip.active { border-color: var(--green); background: var(--green-soft); color: var(--green); font-weight: 600; }
-  .result-box { display: none; background: var(--card); border: 1.5px solid var(--green); border-radius: 14px; padding: 18px 20px; margin-top: 14px; }
+  .opt-btn.active { border-color: var(--green); background: var(--green); color: #fff; font-weight: 700; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 2px; }
+  .chip {
+    padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fff;
+    font-size: 11.5px; line-height: 1.25; cursor: pointer; color: var(--ink);
+    transition: background .12s, border-color .12s, color .12s;
+  }
+  .chip:hover { border-color: var(--green); }
+  .chip.active { border-color: var(--green); background: var(--green-soft); color: var(--green); font-weight: 700; }
+
+  .next { width: 100%; margin-top: 12px; }
+
+  .result-box { display: none; background: var(--card); border: 1.5px solid var(--green); border-radius: 14px; padding: 15px 16px; }
   .result-box.show { display: block; }
-  .score-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
-  .score-num { font-size: 28px; font-weight: 800; color: var(--green); }
-  .score-lvl { font-size: 16px; font-weight: 700; }
-  .safety { display: none; background: var(--warn-bg); border: 1px solid #fecaca; color: var(--warn-ink); border-radius: 10px; padding: 12px 14px; margin: 10px 0; font-size: 13px; }
+  .score-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+  .score-num { font-size: 27px; font-weight: 800; color: var(--green); letter-spacing: -.02em; }
+  .score-of { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .score-lvl { font-size: 14.5px; font-weight: 700; }
+  .rdesc { font-size: 12.5px; color: #334155; }
+  .rnote { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+
+  .safety { display: none; background: var(--warn-bg); border: 1px solid #fecaca; color: var(--warn-ink); border-radius: 10px; padding: 11px 12px; margin: 11px 0 0; font-size: 12px; line-height: 1.5; }
   .safety.show { display: block; }
-  .actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-  .btn-main { flex: 1; min-width: 180px; padding: 11px 14px; border-radius: 10px; border: none; background: var(--green); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
-  .btn-sub { flex: 1; min-width: 160px; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; }
-  .send-panel { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+  .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn-main { flex: 1; min-width: 150px; padding: 11px 12px; border-radius: 10px; border: none; background: var(--green); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn-sub { flex: 1; min-width: 150px; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; }
+
+  .send-panel { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
   .send-panel.show { display: block; }
-  .field { margin-bottom: 10px; }
-  .field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
-  .field input, .field textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; font-size: 13.5px; font-family: inherit; }
-  .done-msg { display: none; margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--green-soft); color: var(--green); font-size: 13.5px; font-weight: 600; }
+  .field { margin-bottom: 8px; }
+  .field label { display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 3px; }
+  .field input, .field textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; font-family: inherit; }
+  .field textarea { resize: vertical; min-height: 44px; }
+
+  .done-msg { display: none; margin-top: 11px; padding: 10px 12px; border-radius: 9px; background: var(--green-soft); color: var(--green); font-size: 12.5px; font-weight: 600; }
   .done-msg.show { display: block; }
-  .progress { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+
+  .restart { display: block; margin: 12px auto 0; padding: 4px 6px; background: none; border: none; color: var(--muted); font-size: 11.5px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="header">
-    <span class="badge">피클팜 · 무료 자가 점검</span>
-    <h1>기분 · 무기력 자가 체크</h1>
-    <p class="sub">지난 2주를 떠올리며 9문항을 눌러 보세요. 결과는 바로 아래에 표시되며, 피클팜에 보낼지는 직접 선택할 수 있습니다.</p>
-    <div class="progress" id="progressText">0 / 9문항 선택됨</div>
+  <div class="brand"><b>🧠 기분·무기력 자가 체크</b><span>· 약 2분 · 익명 가능</span></div>
+
+  <div class="top">
+    <button type="button" class="prev" id="prevBtn" disabled>← 이전</button>
+    <div class="track"><i id="barFill"></i></div>
+    <div class="count" id="count">1 / 11</div>
   </div>
 
-  <div id="questions"></div>
-
-  <div class="qcard">
-    <div class="qtitle">10. 이런 상태 때문에 일·학업·집안일·사람 만나는 일이 얼마나 힘드셨나요?</div>
-    <div class="opts" id="impairmentOpts"></div>
-  </div>
-
-  <div class="qcard">
-    <div class="qtitle">11. 요즘 무기력은 어떤 쪽에 가깝게 느껴지나요? (선택 · 복수 가능)</div>
-    <div class="chips" id="lethargyChips"></div>
-  </div>
+  <div id="stage"></div>
 
   <div class="result-box" id="resultBox">
     <div class="score-row">
       <span class="score-num" id="scoreNum">0점</span>
+      <span class="score-of">/ 27점</span>
       <span class="score-lvl" id="scoreLvl"></span>
     </div>
-    <p id="scoreDesc" style="font-size: 13.5px; color: #334155;"></p>
-    <p id="dsmNote" style="font-size: 12.5px; color: var(--muted); margin-top: 6px;"></p>
+    <p class="rdesc" id="scoreDesc"></p>
+    <p class="rnote" id="dsmNote"></p>
 
     <div class="safety" id="safetyBox">
       <strong>지금 자신을 해치고 싶은 마음이나 죽음에 대한 생각이 든다면, 혼자 버티지 마세요.</strong><br>
@@ -113,6 +145,7 @@
     </div>
 
     <div class="done-msg" id="doneMsg"></div>
+    <button type="button" class="restart" id="restartBtn">다시 체크하기</button>
   </div>
 
   <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
@@ -130,6 +163,12 @@ const SYMPTOMS = [
   { qid: "entry.1531506387", text: "8. 집중이 안 되거나 사소한 결정도 어려웠나요?" },
   { qid: "entry.1386047868", text: "9. 죽음에 대한 생각이나 자신을 해치고 싶은 마음이 있었나요?" }
 ];
+const DESC = {
+  0: "지난 2주를 떠올리며 답해 주세요.",
+  2: "살을 빼려고 한 것이 아닌데 달라진 경우를 말해요.",
+  4: "주변에서도 초조해 보이거나 행동이 느려 보였다는 말을 들었는지 떠올려 보세요.",
+  8: "있다고 답하시면 도움을 받을 수 있는 방법을 바로 알려 드려요. 편하게 답해 주세요."
+};
 const SCALE = [
   "0 · 전혀 없었어요",
   "1 · 며칠 있었어요",
@@ -151,66 +190,112 @@ const LETHARGY = [
 ];
 
 const answers = new Array(9).fill(null);
-let impairmentVal = IMPAIR[0];
+let impairIdx = null;
 const lethargySet = new Set();
+let step = 0;          // 0~8 증상, 9 기능 저하, 10 무기력 양상, 11 결과
+let lock = false;
+let submitted = false;
 
-const qWrap = document.getElementById("questions");
-SYMPTOMS.forEach((s, idx) => {
-  const card = document.createElement("div");
-  card.className = "qcard";
-  card.innerHTML = `<div class="qtitle">${s.text}</div><div class="opts"></div>`;
-  const optsEl = card.querySelector(".opts");
-  SCALE.forEach((label, val) => {
+const stage = document.getElementById("stage");
+const resultBox = document.getElementById("resultBox");
+const prevBtn = document.getElementById("prevBtn");
+const barFill = document.getElementById("barFill");
+const countEl = document.getElementById("count");
+
+function questionAt(i) {
+  if (i < 9) {
+    return { title: SYMPTOMS[i].text, desc: DESC[i] || "", kind: "scale", idx: i };
+  }
+  if (i === 9) {
+    return {
+      title: "10. 이런 상태 때문에 일·학업·집안일·사람 만나는 일이 얼마나 힘드셨나요?",
+      desc: "지난 2주를 떠올려 주세요.",
+      kind: "impair"
+    };
+  }
+  return {
+    title: "11. 요즘 무기력은 어떤 쪽에 가깝게 느껴지나요?",
+    desc: "가까운 것을 여러 개 골라도 좋아요. 없으면 그냥 넘어가셔도 됩니다.",
+    kind: "chips"
+  };
+}
+
+function updateTop() {
+  const n = Math.min(step + 1, 11);
+  barFill.style.width = Math.round((n / 11) * 100) + "%";
+  countEl.textContent = n + " / 11";
+  prevBtn.disabled = step === 0;
+}
+
+function renderStep() {
+  resultBox.classList.remove("show");
+  stage.style.display = "block";
+  updateTop();
+
+  const q = questionAt(step);
+  let html = '<div class="qcard"><div class="qtitle">' + q.title + "</div>";
+  if (q.desc) html += '<div class="qdesc">' + q.desc + "</div>";
+
+  if (q.kind === "chips") {
+    html += '<div class="chips" id="chipWrap"></div>' +
+            '<button type="button" class="btn-main next" id="showResultBtn">결과 보기 →</button>';
+  } else {
+    html += '<div class="opts" id="optWrap"></div>';
+  }
+  html += "</div>";
+  stage.innerHTML = html;
+
+  if (q.kind === "chips") {
+    const wrap = document.getElementById("chipWrap");
+    LETHARGY.forEach(label => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (lethargySet.has(label) ? " active" : "");
+      b.textContent = label;
+      b.onclick = () => {
+        if (lethargySet.has(label)) { lethargySet.delete(label); b.classList.remove("active"); }
+        else { lethargySet.add(label); b.classList.add("active"); }
+      };
+      wrap.appendChild(b);
+    });
+    document.getElementById("showResultBtn").onclick = showResult;
+    return;
+  }
+
+  const wrap = document.getElementById("optWrap");
+  const labels = q.kind === "scale" ? SCALE : IMPAIR;
+  const current = q.kind === "scale" ? answers[q.idx] : impairIdx;
+
+  labels.forEach((label, val) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "opt-btn";
+    b.className = "opt-btn" + (current === val ? " active" : "");
     b.textContent = label;
     b.onclick = () => {
-      answers[idx] = val;
-      optsEl.querySelectorAll(".opt-btn").forEach(x => x.classList.remove("active"));
+      if (lock) return;
+      lock = true;
+      wrap.querySelectorAll(".opt-btn").forEach(x => x.classList.remove("active"));
       b.classList.add("active");
-      updateResult();
+      if (q.kind === "scale") answers[q.idx] = val;
+      else impairIdx = val;
+      setTimeout(() => {
+        lock = false;
+        if (step < 10) { step += 1; renderStep(); }
+      }, 170);
     };
-    optsEl.appendChild(b);
+    wrap.appendChild(b);
   });
-  qWrap.appendChild(card);
-});
+}
 
-const impWrap = document.getElementById("impairmentOpts");
-IMPAIR.forEach((label, idx) => {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "opt-btn" + (idx === 0 ? " active" : "");
-  b.textContent = label;
-  b.onclick = () => {
-    impairmentVal = label;
-    impWrap.querySelectorAll(".opt-btn").forEach(x => x.classList.remove("active"));
-    b.classList.add("active");
-  };
-  impWrap.appendChild(b);
-});
+function showResult() {
+  step = 11;
+  updateTop();
+  stage.style.display = "none";
 
-const letWrap = document.getElementById("lethargyChips");
-LETHARGY.forEach(label => {
-  const c = document.createElement("button");
-  c.type = "button";
-  c.className = "chip";
-  c.textContent = label;
-  c.onclick = () => {
-    if (lethargySet.has(label)) { lethargySet.delete(label); c.classList.remove("active"); }
-    else { lethargySet.add(label); c.classList.add("active"); }
-  };
-  letWrap.appendChild(c);
-});
-
-function updateResult() {
-  const filled = answers.filter(v => v !== null).length;
-  document.getElementById("progressText").textContent = `${filled} / 9문항 선택됨`;
-  if (filled < 9) return;
-
-  const total = answers.reduce((a, b) => a + b, 0);
-  const coreHit = (answers[0] >= 2) || (answers[1] >= 2);
-  const cnt2plus = answers.filter(v => v >= 2).length;
+  const vals = answers.map(v => (v == null ? 0 : v));
+  const total = vals.reduce((a, b) => a + b, 0);
+  const coreHit = (vals[0] >= 2) || (vals[1] >= 2);
+  const cnt2plus = vals.filter(v => v >= 2).length;
 
   let lvl = "최소 (0~4점)";
   let desc = "지금은 두드러지는 우울·무기력 신호가 적어요. 현재의 수면과 식사 리듬을 유지해 주세요.";
@@ -228,15 +313,32 @@ function updateResult() {
     desc = "가벼운 피로나 의욕 저하가 스치는 단계예요. 수면·식사·활동 리듬부터 가볍게 챙겨 보세요.";
   }
 
-  document.getElementById("scoreNum").textContent = `${total}점`;
+  document.getElementById("scoreNum").textContent = total + "점";
   document.getElementById("scoreLvl").textContent = lvl;
   document.getElementById("scoreDesc").textContent = desc;
   document.getElementById("dsmNote").textContent =
-    `1주일 이상 지속된 항목 ${cnt2plus}개 · 핵심 2축(기분/흥미) 해당 ${coreHit ? "있음" : "없음"} · 이 점검은 의학적 진단이 아닌 참고용입니다.`;
+    "1주일 이상 지속된 항목 " + cnt2plus + "개 · 핵심 2축(기분/흥미) " +
+    (coreHit ? "해당" : "비해당") + " · 이 점검은 의학적 진단이 아닌 참고용입니다.";
 
-  document.getElementById("safetyBox").classList.toggle("show", answers[8] >= 1);
-  document.getElementById("resultBox").classList.add("show");
+  document.getElementById("safetyBox").classList.toggle("show", vals[8] >= 1);
+  document.getElementById("sendPanel").classList.remove("show");
+  document.getElementById("doneMsg").classList.remove("show");
+  document.getElementById("doneMsg").textContent = "";
+  const sb = document.getElementById("submitFormBtn");
+  sb.disabled = false;
+  sb.textContent = "동의하고 피클팜에 결과 전달하기";
+  submitted = false;
+
+  resultBox.classList.add("show");
+  window.scrollTo(0, 0);
 }
+
+prevBtn.onclick = () => {
+  if (step === 0) return;
+  step = Math.max(0, step - 1);
+  renderStep();
+  window.scrollTo(0, 0);
+};
 
 document.getElementById("onlyMeBtn").onclick = () => {
   document.getElementById("sendPanel").classList.remove("show");
@@ -251,6 +353,8 @@ document.getElementById("openSendBtn").onclick = () => {
 };
 
 document.getElementById("submitFormBtn").onclick = () => {
+  if (submitted) return;
+
   const form = document.createElement("form");
   form.method = "POST";
   form.action = "https://docs.google.com/forms/d/e/1FAIpQLSfo6PvlXSkfPH5tMM2TKBvqcPlBHg2HHyaRSheTEWda7VzCHw/formResponse";
@@ -269,19 +373,39 @@ document.getElementById("submitFormBtn").onclick = () => {
   add("entry.1078090264", document.getElementById("inContact").value.trim());
   add("entry.22861742", "결과 해석을 글로 받아 보고 싶어요");
   add("entry.1718049321", document.getElementById("inNote").value.trim());
-  add("entry.1161331151", impairmentVal);
+  add("entry.1161331151", IMPAIR[impairIdx == null ? 0 : impairIdx]);
   lethargySet.forEach(v => add("entry.1756545660", v));
-  SYMPTOMS.forEach((s, i) => add(s.qid, SCALE[answers[i]]));
+  SYMPTOMS.forEach((s, i) => add(s.qid, SCALE[answers[i] == null ? 0 : answers[i]]));
 
   document.body.appendChild(form);
   form.submit();
   form.remove();
 
+  submitted = true;
   document.getElementById("sendPanel").classList.remove("show");
+  const sb = document.getElementById("submitFormBtn");
+  sb.disabled = true;
+  sb.textContent = "전달 완료";
   const d = document.getElementById("doneMsg");
   d.textContent = "피클팜으로 결과를 전달했습니다. 남겨 주신 연락처나 피클(@picklepharm)로 안내해 드릴게요.";
   d.classList.add("show");
 };
+
+document.getElementById("restartBtn").onclick = () => {
+  answers.fill(null);
+  impairIdx = null;
+  lethargySet.clear();
+  submitted = false;
+  lock = false;
+  step = 0;
+  document.getElementById("inName").value = "";
+  document.getElementById("inContact").value = "";
+  document.getElementById("inNote").value = "";
+  renderStep();
+  window.scrollTo(0, 0);
+};
+
+renderStep();
 </script>
 </body>
 </html>
