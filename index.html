@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>피클팜 · 기분·무기력 자가 체크</title>
+<style>
+  :root {
+    --bg: #f8faf8;
+    --card: #ffffff;
+    --ink: #18181b;
+    --muted: #64748b;
+    --green: #2f6f4e;
+    --green-soft: #eef5f0;
+    --line: #e2e8f0;
+    --warn-bg: #fef2f2;
+    --warn-ink: #b91c1c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; padding: 16px; }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  .header { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; color: var(--green); background: var(--green-soft); padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
+  h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .sub { font-size: 13.5px; color: var(--muted); }
+  .qcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 15px 18px; margin-bottom: 10px; }
+  .qtitle { font-size: 14.5px; font-weight: 600; margin-bottom: 10px; }
+  .qdesc { font-size: 12.5px; color: var(--muted); margin: -6px 0 10px; }
+  .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  @media (max-width: 520px) { .opts { grid-template-columns: 1fr; } }
+  .opt-btn {
+    text-align: left; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px;
+    background: #fff; font-size: 13px; cursor: pointer; transition: all .15s; color: var(--ink);
+  }
+  .opt-btn:hover { border-color: var(--green); background: #f4faf6; }
+  .opt-btn.active { border-color: var(--green); background: var(--green); color: #fff; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 12.5px; cursor: pointer; }
+  .chip.active { border-color: var(--green); background: var(--green-soft); color: var(--green); font-weight: 600; }
+  .result-box { display: none; background: var(--card); border: 1.5px solid var(--green); border-radius: 14px; padding: 18px 20px; margin-top: 14px; }
+  .result-box.show { display: block; }
+  .score-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+  .score-num { font-size: 28px; font-weight: 800; color: var(--green); }
+  .score-lvl { font-size: 16px; font-weight: 700; }
+  .safety { display: none; background: var(--warn-bg); border: 1px solid #fecaca; color: var(--warn-ink); border-radius: 10px; padding: 12px 14px; margin: 10px 0; font-size: 13px; }
+  .safety.show { display: block; }
+  .actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .btn-main { flex: 1; min-width: 180px; padding: 11px 14px; border-radius: 10px; border: none; background: var(--green); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .btn-sub { flex: 1; min-width: 160px; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .send-panel { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .send-panel.show { display: block; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+  .field input, .field textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; font-size: 13.5px; font-family: inherit; }
+  .done-msg { display: none; margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--green-soft); color: var(--green); font-size: 13.5px; font-weight: 600; }
+  .done-msg.show { display: block; }
+  .progress { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <span class="badge">피클팜 · 무료 자가 점검</span>
+    <h1>기분 · 무기력 자가 체크</h1>
+    <p class="sub">지난 2주를 떠올리며 9문항을 눌러 보세요. 결과는 바로 아래에 표시되며, 피클팜에 보낼지는 직접 선택할 수 있습니다.</p>
+    <div class="progress" id="progressText">0 / 9문항 선택됨</div>
+  </div>
+
+  <div id="questions"></div>
+
+  <div class="qcard">
+    <div class="qtitle">10. 이런 상태 때문에 일·학업·집안일·사람 만나는 일이 얼마나 힘드셨나요?</div>
+    <div class="opts" id="impairmentOpts"></div>
+  </div>
+
+  <div class="qcard">
+    <div class="qtitle">11. 요즘 무기력은 어떤 쪽에 가깝게 느껴지나요? (선택 · 복수 가능)</div>
+    <div class="chips" id="lethargyChips"></div>
+  </div>
+
+  <div class="result-box" id="resultBox">
+    <div class="score-row">
+      <span class="score-num" id="scoreNum">0점</span>
+      <span class="score-lvl" id="scoreLvl"></span>
+    </div>
+    <p id="scoreDesc" style="font-size: 13.5px; color: #334155;"></p>
+    <p id="dsmNote" style="font-size: 12.5px; color: var(--muted); margin-top: 6px;"></p>
+
+    <div class="safety" id="safetyBox">
+      <strong>지금 자신을 해치고 싶은 마음이나 죽음에 대한 생각이 든다면, 혼자 버티지 마세요.</strong><br>
+      자살예방상담전화 <strong>109</strong>(24시간) 또는 응급 상황은 <strong>119</strong>로 바로 연락해 주세요.
+    </div>
+
+    <div class="actions" id="actionBtns">
+      <button type="button" class="btn-sub" id="onlyMeBtn">혼자 결과만 확인하고 끝내기</button>
+      <button type="button" class="btn-main" id="openSendBtn">피클팜(약사)에게 결과 보내기</button>
+    </div>
+
+    <div class="send-panel" id="sendPanel">
+      <div class="field">
+        <label>이름 또는 닉네임 (선택)</label>
+        <input type="text" id="inName" placeholder="익명으로 보내셔도 괜찮아요">
+      </div>
+      <div class="field">
+        <label>연락처 · 피클 아이디(@) 또는 이메일 (선택)</label>
+        <input type="text" id="inContact" placeholder="예: @picklepharm 또는 email@example.com">
+      </div>
+      <div class="field">
+        <label>요즘 가장 힘든 점이나 복용 중인 약·영양제 (선택)</label>
+        <textarea id="inNote" rows="2" placeholder="전하고 싶은 내용이 있으면 편하게 적어 주세요"></textarea>
+      </div>
+      <button type="button" class="btn-main" id="submitFormBtn" style="width:100%;">동의하고 피클팜에 결과 전달하기</button>
+    </div>
+
+    <div class="done-msg" id="doneMsg"></div>
+  </div>
+
+  <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+</div>
+
+<script>
+const SYMPTOMS = [
+  { qid: "entry.2119223511", text: "1. 하루의 대부분이 우울한 기분이었나요?" },
+  { qid: "entry.1870132974", text: "2. 하던 일에서 흥미나 즐거움이 줄었나요?" },
+  { qid: "entry.1341579085", text: "3. 식욕이나 체중이 눈에 띄게 달라졌나요? (늘거나 줄어든 경우 모두)" },
+  { qid: "entry.1931244901", text: "4. 잠들기 어렵거나 반대로 너무 많이 잤나요?" },
+  { qid: "entry.1525040102", text: "5. 안절부절못하거나 반대로 몸이 처지고 느렸나요?" },
+  { qid: "entry.413136653", text: "6. 피곤하고 기운이 없었나요?" },
+  { qid: "entry.1766180265", text: "7. 스스로 무가치하다는 느낌이나 지나친 죄책감이 들었나요?" },
+  { qid: "entry.1531506387", text: "8. 집중이 안 되거나 사소한 결정도 어려웠나요?" },
+  { qid: "entry.1386047868", text: "9. 죽음에 대한 생각이나 자신을 해치고 싶은 마음이 있었나요?" }
+];
+const SCALE = [
+  "0 · 전혀 없었어요",
+  "1 · 며칠 있었어요",
+  "2 · 1주일 이상 있었어요",
+  "3 · 거의 매일 있었어요"
+];
+const IMPAIR = [
+  "전혀 힘들지 않았어요",
+  "조금 힘들었어요",
+  "꽤 힘들었어요",
+  "거의 할 수 없을 만큼 힘들었어요"
+];
+const LETHARGY = [
+  "몸이 천근만근 무겁고 조금만 움직여도 지쳐요 (신체 피로형)",
+  "의욕이 없고 만사가 귀찮아요 (의욕 저하형)",
+  "스트레스가 오래 쌓여 방전된 느낌이에요 (스트레스 소진형)",
+  "아침에 일어나기 힘들고 잠드는 시간이 들쭉날쭉해요 (수면 리듬형)",
+  "머리에 안개가 낀 듯 멍하고 집중이 안 돼요 (브레인 포그)"
+];
+
+const answers = new Array(9).fill(null);
+let impairmentVal = IMPAIR[0];
+const lethargySet = new Set();
+
+const qWrap = document.getElementById("questions");
+SYMPTOMS.forEach((s, idx) => {
+  const card = document.createElement("div");
+  card.className = "qcard";
+  card.innerHTML = `<div class="qtitle">${s.text}</div><div class="opts"></div>`;
+  const optsEl = card.querySelector(".opts");
+  SCALE.forEach((label, val) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt-btn";
+    b.textContent = label;
+    b.onclick = () => {
+      answers[idx] = val;
+      optsEl.querySelectorAll(".opt-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      updateResult();
+    };
+    optsEl.appendChild(b);
+  });
+  qWrap.appendChild(card);
+});
+
+const impWrap = document.getElementById("impairmentOpts");
+IMPAIR.forEach((label, idx) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "opt-btn" + (idx === 0 ? " active" : "");
+  b.textContent = label;
+  b.onclick = () => {
+    impairmentVal = label;
+    impWrap.querySelectorAll(".opt-btn").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+  };
+  impWrap.appendChild(b);
+});
+
+const letWrap = document.getElementById("lethargyChips");
+LETHARGY.forEach(label => {
+  const c = document.createElement("button");
+  c.type = "button";
+  c.className = "chip";
+  c.textContent = label;
+  c.onclick = () => {
+    if (lethargySet.has(label)) { lethargySet.delete(label); c.classList.remove("active"); }
+    else { lethargySet.add(label); c.classList.add("active"); }
+  };
+  letWrap.appendChild(c);
+});
+
+function updateResult() {
+  const filled = answers.filter(v => v !== null).length;
+  document.getElementById("progressText").textContent = `${filled} / 9문항 선택됨`;
+  if (filled < 9) return;
+
+  const total = answers.reduce((a, b) => a + b, 0);
+  const coreHit = (answers[0] >= 2) || (answers[1] >= 2);
+  const cnt2plus = answers.filter(v => v >= 2).length;
+
+  let lvl = "최소 (0~4점)";
+  let desc = "지금은 두드러지는 우울·무기력 신호가 적어요. 현재의 수면과 식사 리듬을 유지해 주세요.";
+  if (total >= 20) {
+    lvl = "중증 (20~27점)";
+    desc = "마음과 몸의 소진이 상당히 큰 상태예요. 혼자 견디기보다 전문 진료와 상담을 먼저 받아 보시길 권합니다.";
+  } else if (total >= 15) {
+    lvl = "중등도~중증 (15~19점)";
+    desc = "일상에 적지 않은 부담이 느껴지는 구간이에요. 진료와 약사 상담을 함께 살펴보시는 편이 좋습니다.";
+  } else if (total >= 10) {
+    lvl = "중등도 (10~14점)";
+    desc = "기분 저하·피로 신호가 이어지고 있어요. 복용 중인 약·영양제와 생활습관을 약사와 함께 점검해 보시길 권합니다.";
+  } else if (total >= 5) {
+    lvl = "경도 (5~9점)";
+    desc = "가벼운 피로나 의욕 저하가 스치는 단계예요. 수면·식사·활동 리듬부터 가볍게 챙겨 보세요.";
+  }
+
+  document.getElementById("scoreNum").textContent = `${total}점`;
+  document.getElementById("scoreLvl").textContent = lvl;
+  document.getElementById("scoreDesc").textContent = desc;
+  document.getElementById("dsmNote").textContent =
+    `1주일 이상 지속된 항목 ${cnt2plus}개 · 핵심 2축(기분/흥미) 해당 ${coreHit ? "있음" : "없음"} · 이 점검은 의학적 진단이 아닌 참고용입니다.`;
+
+  document.getElementById("safetyBox").classList.toggle("show", answers[8] >= 1);
+  document.getElementById("resultBox").classList.add("show");
+}
+
+document.getElementById("onlyMeBtn").onclick = () => {
+  document.getElementById("sendPanel").classList.remove("show");
+  const d = document.getElementById("doneMsg");
+  d.textContent = "점수와 해석만 확인하셨어요. 이 기록은 외부로 전송되지 않았습니다.";
+  d.classList.add("show");
+};
+
+document.getElementById("openSendBtn").onclick = () => {
+  document.getElementById("doneMsg").classList.remove("show");
+  document.getElementById("sendPanel").classList.add("show");
+};
+
+document.getElementById("submitFormBtn").onclick = () => {
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = "https://docs.google.com/forms/d/e/1FAIpQLSfo6PvlXSkfPH5tMM2TKBvqcPlBHg2HHyaRSheTEWda7VzCHw/formResponse";
+  form.target = "hidden_iframe";
+
+  const add = (name, value) => {
+    const inp = document.createElement("input");
+    inp.type = "hidden";
+    inp.name = name;
+    inp.value = value;
+    form.appendChild(inp);
+  };
+
+  add("entry.1556184766", "위 개인정보 수집·이용에 동의합니다.");
+  add("entry.1833287872", document.getElementById("inName").value.trim());
+  add("entry.1078090264", document.getElementById("inContact").value.trim());
+  add("entry.22861742", "결과 해석을 글로 받아 보고 싶어요");
+  add("entry.1718049321", document.getElementById("inNote").value.trim());
+  add("entry.1161331151", impairmentVal);
+  lethargySet.forEach(v => add("entry.1756545660", v));
+  SYMPTOMS.forEach((s, i) => add(s.qid, SCALE[answers[i]]));
+
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
+
+  document.getElementById("sendPanel").classList.remove("show");
+  const d = document.getElementById("doneMsg");
+  d.textContent = "피클팜으로 결과를 전달했습니다. 남겨 주신 연락처나 피클(@picklepharm)로 안내해 드릴게요.";
+  d.classList.add("show");
+};
+</script>
+</body>
+</html>
