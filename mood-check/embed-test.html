@@ -19,54 +19,64 @@
 
 <script>
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const log = [];
+
+async function ready(frame) {
+  for (let i = 0; i < 60; i++) {
+    const d = frame.contentDocument;
+    if (d && d.querySelectorAll('.opt-btn').length) return d;
+    await sleep(100);
+  }
+  throw new Error('widget not ready');
+}
 
 async function answerAll(frame, q9value) {
-  const d = frame.contentDocument, w = frame.contentWindow;
-  w.scrollTo(0, 0);
+  const d = await ready(frame);
+  const w = frame.contentWindow;
   d.getElementById('restartBtn').click();
-  await sleep(120);
+  await sleep(200);
   for (let i = 0; i < 9; i++) {
-    const v = (i === 8) ? q9value : 0;
-    d.querySelectorAll('.opt-btn')[v].click();
-    await sleep(260);
+    const btns = d.querySelectorAll('.opt-btn');
+    if (!btns.length) throw new Error('no options at step ' + (i + 1));
+    btns[i === 8 ? q9value : 0].click();
+    await sleep(300);
   }
   d.querySelectorAll('.opt-btn')[0].click();   // 10번 문항
-  await sleep(260);
+  await sleep(300);
   d.getElementById('showResultBtn').click();   // 결과 보기
-  await sleep(260);
+  await sleep(300);
 }
 
 function measure(frame, tag) {
   const d = frame.contentDocument, w = frame.contentWindow;
-  const box = d.getElementById('resultBox');
-  const act = d.getElementById('actionBtns');
-  const rst = d.getElementById('restartBtn');
-  const saf = d.getElementById('safetyBox');
+  const box = d.getElementById('resultBox'), act = d.getElementById('actionBtns');
+  const rst = d.getElementById('restartBtn'), saf = d.getElementById('safetyBox');
   const br = box.getBoundingClientRect(), ar = act.getBoundingClientRect(), rr = rst.getBoundingClientRect();
-  const bodyBottom = w.innerHeight;
-  return [
-    tag,
-    ' viewport ' + w.innerWidth + 'x' + w.innerHeight,
-    ' doc.scrollH=' + d.documentElement.scrollHeight + ' scrollW=' + d.documentElement.scrollWidth,
-    ' resultBox clientH=' + box.clientHeight + ' scrollH=' + box.scrollHeight + ' overflow=' + (box.scrollHeight - box.clientHeight),
-    ' actions bottom=' + Math.round(ar.bottom) + ' restart bottom=' + Math.round(rr.bottom) + ' boxBottom=' + Math.round(br.bottom),
-    ' safety display=' + w.getComputedStyle(saf).display,
-    ' page overflow-y=' + (d.documentElement.scrollHeight > w.innerHeight),
-  ].join('\n  ');
+  return tag
+    + ' | viewport ' + w.innerWidth + 'x' + w.innerHeight
+    + ' | doc scrollH ' + d.documentElement.scrollHeight + ' scrollW ' + d.documentElement.scrollWidth
+    + ' | resultBox clientH ' + box.clientHeight + ' scrollH ' + box.scrollHeight + ' overflow ' + (box.scrollHeight - box.clientHeight)
+    + ' | actions bottom ' + Math.round(ar.bottom) + ' · restart bottom ' + Math.round(rr.bottom) + ' · boxBottom ' + Math.round(br.bottom)
+    + ' | safety ' + w.getComputedStyle(saf).display
+    + ' | safetyText "' + saf.textContent.trim().slice(0, 40) + '"';
 }
 
-(async () => {
-  const lines = [];
+async function run() {
   for (const [id, tag] of [['w1', '790x328'], ['w2', '704x320']]) {
     const f = document.getElementById(id);
     await answerAll(f, 0);
-    lines.push(measure(f, tag + ' Q9=0'));
+    log.push(measure(f, tag + ' Q9=0'));
     await answerAll(f, 1);
-    lines.push(measure(f, tag + ' Q9=1'));
+    log.push(measure(f, tag + ' Q9=1'));
     await answerAll(f, 0);   // 화면은 0점 결과로 되돌려 둔다
   }
-  document.getElementById('out').textContent = lines.join('\n\n');
-})();
+}
+
+window.addEventListener('load', async () => {
+  await sleep(500);
+  try { await run(); } catch (e) { log.push('ERROR: ' + e.message); }
+  document.getElementById('out').textContent = log.join('\n\n');
+});
 </script>
 </body>
 </html>
