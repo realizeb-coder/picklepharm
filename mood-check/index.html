@@ -132,7 +132,7 @@
     .chips { gap: 6px; }
     .chip { padding: 6px 11px; }
     .next { margin-top: 10px; padding: 10px 14px; }
-    .result-box { justify-content: flex-start; overflow-y: auto; padding: 13px 16px; }
+    .result-box { justify-content: safe center; overflow-y: auto; padding: 13px 16px; }
     .actions { margin-top: 10px; }
     .restart { margin-top: 8px; }
   }
@@ -270,7 +270,7 @@ function updateTop() {
 
 function renderStep() {
   resultBox.classList.remove("show");
-  stage.style.display = "block";
+  stage.style.display = "flex";
   updateTop();
 
   const q = questionAt(step);
