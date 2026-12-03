@@ -103,7 +103,8 @@
   .rdesc { font-size: clamp(13.5px, 1.7vw, 15px); color: #334155; }
   .rnote { font-size: clamp(12px, 1.4vw, 13px); color: var(--muted); margin-top: 6px; }
 
-  .safety { display: none; background: var(--warn-bg); border: 1px solid #fecaca; color: var(--warn-ink); border-radius: 10px; padding: 12px 14px; margin: 12px 0 0; font-size: clamp(12.5px, 1.5vw, 14px); line-height: 1.5; }
+  /* 9번 문항(자해·죽음 생각) 1점 이상일 때만 뜨는 안전 안내 1줄 — 상시 박스는 두지 않는다 */
+  .safety { display: none; margin: 6px 0 0; color: var(--warn-ink); font-size: clamp(11.5px, 1.4vw, 12.5px); font-weight: 600; line-height: 1.35; }
   .safety.show { display: block; }
 
   .actions { display: flex; gap: 10px; margin-top: clamp(14px, 2.5vh, 20px); flex-wrap: wrap; }
@@ -165,10 +166,7 @@
     <p class="rdesc" id="scoreDesc"></p>
     <p class="rnote" id="dsmNote"></p>
 
-    <div class="safety" id="safetyBox">
-      <strong>지금 자신을 해치고 싶은 마음이나 죽음에 대한 생각이 든다면, 혼자 버티지 마세요.</strong><br>
-      자살예방상담전화 <strong>109</strong>(24시간) 또는 응급 상황은 <strong>119</strong>로 바로 연락해 주세요.
-    </div>
+    <div class="safety" id="safetyBox">혼자 버티지 마세요 — 자살예방상담전화 <strong>109</strong>(24시간) · 응급 <strong>119</strong></div>
 
     <div class="actions" id="actionBtns">
       <button type="button" class="btn-sub" id="onlyMeBtn">혼자 결과만 확인하고 끝내기</button>
