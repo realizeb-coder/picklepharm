@@ -68,7 +68,7 @@ async function run() {
     log.push(measure(f, tag + ' Q9=0'));
     await answerAll(f, 1);
     log.push(measure(f, tag + ' Q9=1'));
-    await answerAll(f, 0);   // 화면은 0점 결과로 되돌려 둔다
+    await answerAll(f, 1);   // 마지막 화면은 9번 문항 위험 응답 상태로 둔다
   }
 }
 
