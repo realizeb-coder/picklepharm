@@ -51,7 +51,7 @@
 
   #stage { flex: 1; display: flex; flex-direction: column; }
   .qcard {
-    flex: 1; display: flex; flex-direction: column;
+    flex: 1; display: flex; flex-direction: column; justify-content: center;
     background: var(--card); border: 1px solid var(--line); border-radius: 16px;
     padding: clamp(16px, 3vh, 26px) clamp(16px, 3vw, 28px);
   }
@@ -59,9 +59,9 @@
   .qdesc { font-size: clamp(12.5px, 1.5vw, 14.5px); color: var(--muted); margin: -2px 0 clamp(12px, 2.2vh, 18px); }
 
   .opts {
-    flex: 1;
+    flex: 0 1 auto; align-content: center;
     display: grid; grid-template-columns: repeat(2, 1fr);
-    grid-auto-rows: minmax(52px, 1fr);
+    grid-auto-rows: minmax(52px, 90px);
     gap: clamp(9px, 1.8vw, 14px);
     margin-top: 4px;
   }
@@ -88,7 +88,7 @@
   .chip:hover { border-color: var(--green); }
   .chip.active { border-color: var(--green); background: var(--green-soft); color: var(--green); font-weight: 700; }
 
-  .next { width: 100%; margin-top: clamp(12px, 2vh, 18px); padding: clamp(12px, 2vh, 15px) 16px; font-size: clamp(14px, 1.8vw, 15.5px); }
+  .next { flex: 0 0 auto; width: 100%; margin-top: clamp(12px, 2vh, 18px); padding: clamp(12px, 2vh, 15px) 16px; font-size: clamp(14px, 1.8vw, 15.5px); }
 
   .result-box {
     display: none; flex: 1; flex-direction: column; justify-content: center;
