@@ -31,9 +31,9 @@ async function ready(frame) {
 }
 
 async function answerAll(frame, q9value) {
+  frame.contentDocument.getElementById('restartBtn').click();  // 결과 화면이면 1번 문항으로 되돌린다
   const d = await ready(frame);
   const w = frame.contentWindow;
-  d.getElementById('restartBtn').click();
   await sleep(200);
   for (let i = 0; i < 9; i++) {
     const btns = d.querySelectorAll('.opt-btn');
