@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>피클팜 · 수면 자가 체크</title>
+<style>
+  :root {
+    --bg: #f7faf8;
+    --card: #ffffff;
+    --ink: #18181b;
+    --muted: #64748b;
+    --green: #2f6f4e;
+    --green-soft: #eef5f0;
+    --line: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.45;
+    min-height: 100dvh;
+    display: flex; flex-direction: column;
+    padding: clamp(12px, 2.5vh, 22px) clamp(14px, 3vw, 26px);
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap {
+    width: 100%; max-width: 960px; margin: 0 auto;
+    flex: 1; display: flex; flex-direction: column;
+  }
+
+  .brand {
+    font-size: clamp(12px, 1.6vw, 14px); font-weight: 600; color: var(--muted);
+    margin: 0 2px clamp(8px, 1.6vh, 14px); display: flex; align-items: center; gap: 6px;
+  }
+  .brand b { color: var(--green); font-weight: 700; }
+
+  .top { display: flex; align-items: center; gap: 10px; margin-bottom: clamp(10px, 2vh, 16px); }
+  .prev {
+    padding: 6px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff;
+    color: var(--ink); font-size: clamp(12.5px, 1.5vw, 14px); font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: border-color .15s;
+  }
+  .prev:hover:not(:disabled) { border-color: var(--green); }
+  .prev:disabled { opacity: .35; cursor: default; }
+  .track { flex: 1; height: 7px; background: #e4ebe6; border-radius: 999px; overflow: hidden; }
+  .track > i { display: block; height: 100%; width: 0; background: var(--green); border-radius: 999px; transition: width .22s ease; }
+  .count { font-size: clamp(12.5px, 1.5vw, 14px); font-weight: 700; color: var(--muted); min-width: 48px; text-align: right; }
+
+  #stage { flex: 1; display: flex; flex-direction: column; }
+  .qcard {
+    flex: 1; display: flex; flex-direction: column;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: clamp(16px, 3vh, 26px) clamp(16px, 3vw, 28px);
+  }
+  .qtitle { font-size: clamp(16px, 2.2vw, 20px); font-weight: 700; line-height: 1.4; margin-bottom: 8px; }
+  .qdesc { font-size: clamp(12.5px, 1.5vw, 14.5px); color: var(--muted); margin: -2px 0 clamp(12px, 2.2vh, 18px); }
+
+  .opts {
+    flex: 1 1 auto; align-content: center;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: minmax(64px, 1fr);
+    gap: clamp(9px, 1.8vw, 14px);
+    margin-top: 4px;
+  }
+  @media (max-width: 520px) {
+    .opts { grid-template-columns: 1fr; grid-auto-rows: minmax(44px, 1fr); }
+  }
+  @media (max-width: 520px) and (max-height: 520px) {
+    body { padding: 8px 10px 10px; }
+    .brand { font-size: 11.5px; margin-bottom: 5px; }
+    .top { margin-bottom: 7px; gap: 8px; }
+    .prev { padding: 4px 9px; font-size: 12px; }
+    .qcard { padding: 11px 12px 12px; border-radius: 12px; }
+    .qtitle { font-size: 14.5px; line-height: 1.32; margin-bottom: 4px; }
+    .qdesc { font-size: 11.5px; margin-bottom: 8px; }
+    .opts { grid-template-columns: 1fr; grid-auto-rows: minmax(40px, auto); gap: 7px; }
+    .opt-btn { padding: 9px 12px; font-size: 13px; line-height: 1.25; border-radius: 9px; }
+  }
+  .opt-btn {
+    display: flex; align-items: center;
+    text-align: left; padding: clamp(14px, 2.4vh, 22px) clamp(14px, 2.2vw, 18px);
+    border: 1px solid var(--line); border-radius: 11px;
+    background: #fff; font-size: clamp(14px, 1.8vw, 16px); font-weight: 500; line-height: 1.35; cursor: pointer;
+    transition: background .12s, border-color .12s, color .12s; color: var(--ink);
+  }
+  .opt-btn:hover { border-color: var(--green); background: #f4faf6; }
+  .opt-btn.active { border-color: var(--green); background: var(--green); color: #fff; font-weight: 700; }
+
+  .result-box {
+    flex: 1; display: none; flex-direction: column; justify-content: center;
+    background: var(--card); border: 1.5px solid var(--green); border-radius: 16px;
+    padding: clamp(16px, 3vh, 24px) clamp(16px, 3vw, 26px);
+  }
+  .result-box.show { display: flex; }
+  .score-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .score-num { font-size: clamp(26px, 3.5vw, 34px); font-weight: 800; color: var(--green); letter-spacing: -.02em; }
+  .score-of { font-size: clamp(12.5px, 1.5vw, 14px); font-weight: 600; color: var(--muted); }
+  .score-lvl { font-size: clamp(15px, 2vw, 18px); font-weight: 700; }
+  .rdesc { font-size: clamp(13px, 1.6vw, 15px); color: #334155; }
+  .rnote { font-size: clamp(12px, 1.4vw, 13.5px); color: var(--muted); margin-top: 6px; }
+
+  .actions { display: flex; gap: 10px; margin-top: clamp(12px, 2.2vh, 18px); flex-wrap: wrap; }
+  .btn-main { flex: 1; min-width: 150px; padding: clamp(11px, 1.8vh, 14px) 14px; border-radius: 10px; border: none; background: var(--green); color: #fff; font-size: clamp(13.5px, 1.6vw, 15px); font-weight: 700; cursor: pointer; }
+  .btn-sub { flex: 1; min-width: 150px; padding: clamp(11px, 1.8vh, 14px) 14px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: clamp(13.5px, 1.6vw, 15px); font-weight: 600; cursor: pointer; }
+
+  .send-panel { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .send-panel.show { display: block; }
+  .field { margin-bottom: 9px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .field input, .field textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; font-size: 13.5px; font-family: inherit; }
+  .field textarea { resize: vertical; min-height: 48px; }
+
+  .done-msg { display: none; margin-top: 12px; padding: 11px 13px; border-radius: 9px; background: var(--green-soft); color: var(--green); font-size: 13px; font-weight: 600; }
+  .done-msg.show { display: block; }
+
+  .restart { display: block; margin: 12px auto 0; padding: 4px 6px; background: none; border: none; color: var(--muted); font-size: 12px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><b>😴 수면 자가 체크</b><span>· 최근 2주간 · 익명 가능</span></div>
+
+  <div class="top">
+    <button type="button" class="prev" id="prevBtn" disabled>← 이전</button>
+    <div class="track"><i id="barFill"></i></div>
+    <div class="count" id="count">1 / 10</div>
+  </div>
+
+  <div id="stage"></div>
+
+  <div class="result-box" id="resultBox">
+    <div class="score-row">
+      <span class="score-num" id="scoreNum">0점</span>
+      <span class="score-of">/ 20점</span>
+      <span class="score-lvl" id="scoreLvl"></span>
+    </div>
+    <p class="rdesc" id="scoreDesc"></p>
+    <p class="rnote" id="domainNote"></p>
+
+    <div class="actions" id="actionBtns">
+      <button type="button" class="btn-sub" id="onlyMeBtn">혼자 결과만 확인하고 끝내기</button>
+      <button type="button" class="btn-main" id="openSendBtn">피클팜(약사)에게 결과 보내기</button>
+    </div>
+
+    <div class="send-panel" id="sendPanel">
+      <div class="field">
+        <label>이름 또는 닉네임 (선택)</label>
+        <input type="text" id="inName" placeholder="익명으로 보내셔도 괜찮아요">
+      </div>
+      <div class="field">
+        <label>연락처 · 피클 아이디(@) 또는 이메일 (선택)</label>
+        <input type="text" id="inContact" placeholder="예: @picklepharm 또는 email@example.com">
+      </div>
+      <div class="field">
+        <label>요즘 수면에 영향을 주는 요인이나 복용 중인 약·영양제 (선택)</label>
+        <textarea id="inNote" rows="2" placeholder="전하고 싶은 내용이 있으면 편하게 적어 주세요"></textarea>
+      </div>
+      <button type="button" class="btn-main" id="submitFormBtn" style="width:100%;">동의하고 피클팜에 결과 전달하기</button>
+    </div>
+
+    <div class="done-msg" id="doneMsg"></div>
+    <button type="button" class="restart" id="restartBtn">다시 체크하기</button>
+  </div>
+
+  <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+</div>
+
+<script>
+const ITEMS = [
+  { qid: "entry.214856049", text: "1. 잠자리에 누워도 머릿속 생각이 많아 쉽게 잠들지 못한다" },
+  { qid: "entry.1302529785", text: "2. 잠들기 전 몸이나 어깨·턱 등의 긴장이 잘 풀리지 않는다" },
+  { qid: "entry.2140913371", text: "3. 밤에 깊은 잠을 자지 못하고 꿈을 많이 꾸거나 자주 깬다" },
+  { qid: "entry.475059557", text: "4. 새벽에 이유 없이 잠에서 깨거나 자는 동안 식은땀이 나는 편이다" },
+  { qid: "entry.1554990670", text: "5. 낮 동안 졸음이 쏟아지거나 집중력이 떨어져 일상이 힘들다" },
+  { qid: "entry.549036494", text: "6. 충분히 잔 것 같은데도 아침에 일어나면 몸이 무겁고 개운하지 않다" },
+  { qid: "entry.102258589", text: "7. 오후 2시 이후에도 커피·카페인 음료나 에너지 드링크를 자주 마신다" },
+  { qid: "entry.178237967", text: "8. 평일과 주말의 기상·취침 시간이 들쭉날쭉하고 일정하지 않다" },
+  { qid: "entry.514159765", text: "9. 잠들기 1시간 전까지 스마트폰·영상 등 밝은 화면을 보는 편이다" },
+  { qid: "entry.144713353", text: "10. 잠자리에 들 때 가슴이 두근거리거나 불안한 느낌이 들 때가 있다" }
+];
+
+const SCALE = [
+  "0 · X 전혀 아니다",
+  "1 · △ 가끔 그렇다",
+  "2 · ○ 자주 그렇다"
+];
+
+const DOMAINS = [
+  { name: "신경 이완·입면 유도", items: [0, 1, 8, 9], max: 8 },
+  { name: "수면 유지·뇌 각성 억제", items: [2], max: 2 },
+  { name: "부신 회복·호르몬 리듬", items: [5, 6, 8], max: 6 },
+  { name: "야간 저혈당 방지·혈당 안정", items: [3], max: 2 }
+];
+
+const answers = new Array(10).fill(null);
+let step = 0; // 0~9 문항, 10 결과
+let lock = false;
+let submitted = false;
+
+const stage = document.getElementById("stage");
+const resultBox = document.getElementById("resultBox");
+const prevBtn = document.getElementById("prevBtn");
+const barFill = document.getElementById("barFill");
+const countEl = document.getElementById("count");
+
+function updateTop() {
+  const n = Math.min(step + 1, 10);
+  barFill.style.width = Math.round((n / 10) * 100) + "%";
+  countEl.textContent = n + " / 10";
+  prevBtn.disabled = step === 0;
+}
+
+function renderStep() {
+  resultBox.classList.remove("show");
+  stage.style.display = "block";
+  updateTop();
+
+  const q = ITEMS[step];
+  stage.innerHTML =
+    '<div class="qcard">' +
+      '<div class="qtitle">' + q.text + '</div>' +
+      '<div class="qdesc">최근 2주간의 상태와 가장 가까운 것을 골라 주세요.</div>' +
+      '<div class="opts" id="optWrap"></div>' +
+    '</div>';
+
+  const wrap = document.getElementById("optWrap");
+  const current = answers[step];
+
+  SCALE.forEach((label, val) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt-btn" + (current === val ? " active" : "");
+    b.textContent = label;
+    b.onclick = () => {
+      if (lock) return;
+      lock = true;
+      wrap.querySelectorAll(".opt-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      answers[step] = val;
+      setTimeout(() => {
+        lock = false;
+        if (step < 9) { step += 1; renderStep(); }
+        else { showResult(); }
+      }, 170);
+    };
+    wrap.appendChild(b);
+  });
+}
+
+function showResult() {
+  step = 10;
+  updateTop();
+  stage.style.display = "none";
+
+  const vals = answers.map(v => (v == null ? 0 : v));
+  const total = vals.reduce((a, b) => a + b, 0);
+  const freqCount = vals.filter(v => v === 2).length;
+
+  let topDomain = null;
+  let topScore = 0;
+  DOMAINS.forEach(d => {
+    const s = d.items.reduce((acc, idx) => acc + vals[idx], 0);
+    if (s > topScore) { topScore = s; topDomain = d; }
+  });
+
+  let lvl = "정상 수면 범위 (0~5점)";
+  let desc = "지금의 수면 리듬은 정상 범위예요. 잠드는 시간과 일어나는 시간을 지금처럼 유지해 주세요.";
+  if (total >= 13) {
+    lvl = "만성 수면 장애 패턴 가능 (13~20점)";
+    desc = "수면 문제가 오래 이어져 일상에 영향을 주고 있을 수 있어요. 수면 상태 점검과 함께 필요 시 전문의 상담을 고려해 주세요.";
+  } else if (total >= 6) {
+    lvl = "수면 리듬 저하 상태 (6~12점)";
+    desc = "잠드는 힘과 깊은 잠이 조금씩 흐트러진 단계예요. 입면 환경과 생활 리듬을 함께 조정해 보시길 권해드립니다.";
+  }
+
+  document.getElementById("scoreNum").textContent = total + "점";
+  document.getElementById("scoreLvl").textContent = lvl;
+  document.getElementById("scoreDesc").textContent = desc;
+  document.getElementById("domainNote").textContent =
+    "자주 느낀 항목(○) " + freqCount + "개" +
+    (topDomain ? " · 두드러진 영역: " + topDomain.name : "") +
+    " · 이 점검은 의학적 진단이 아닌 참고용입니다.";
+
+  document.getElementById("sendPanel").classList.remove("show");
+  document.getElementById("doneMsg").classList.remove("show");
+  document.getElementById("doneMsg").textContent = "";
+  const sb = document.getElementById("submitFormBtn");
+  sb.disabled = false;
+  sb.textContent = "동의하고 피클팜에 결과 전달하기";
+  submitted = false;
+
+  resultBox.classList.add("show");
+  window.scrollTo(0, 0);
+}
+
+prevBtn.onclick = () => {
+  if (step === 0) return;
+  step = Math.max(0, step - 1);
+  renderStep();
+  window.scrollTo(0, 0);
+};
+
+document.getElementById("onlyMeBtn").onclick = () => {
+  document.getElementById("sendPanel").classList.remove("show");
+  const d = document.getElementById("doneMsg");
+  d.textContent = "점수와 해석만 확인하셨어요. 이 기록은 외부로 전송되지 않았습니다.";
+  d.classList.add("show");
+};
+
+document.getElementById("openSendBtn").onclick = () => {
+  document.getElementById("doneMsg").classList.remove("show");
+  document.getElementById("sendPanel").classList.add("show");
+};
+
+document.getElementById("submitFormBtn").onclick = () => {
+  if (submitted) return;
+
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = "https://docs.google.com/forms/d/e/1FAIpQLScKtmDOoyFngOaT93jHcpPuQbxQztv-uLv8EGWYIVAYdjqPTQ/formResponse";
+  form.target = "hidden_iframe";
+
+  const add = (name, value) => {
+    const inp = document.createElement("input");
+    inp.type = "hidden";
+    inp.name = name;
+    inp.value = value;
+    form.appendChild(inp);
+  };
+
+  const contact = document.getElementById("inContact").value.trim();
+  if (contact) add("entry.1997505866", "위 개인정보 수집·이용에 동의합니다.");
+  add("entry.1879837002", document.getElementById("inName").value.trim());
+  add("entry.1964228319", contact);
+  add("entry.2057373982", "결과 해석을 글로 받아 보고 싶어요");
+  add("entry.105932871", document.getElementById("inNote").value.trim());
+  ITEMS.forEach((item, i) => add(item.qid, SCALE[answers[i] == null ? 0 : answers[i]]));
+
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
+
+  submitted = true;
+  document.getElementById("sendPanel").classList.remove("show");
+  const sb = document.getElementById("submitFormBtn");
+  sb.disabled = true;
+  sb.textContent = "전달 완료";
+  const d = document.getElementById("doneMsg");
+  d.textContent = "피클팜으로 결과를 전달했습니다. 남겨 주신 연락처나 피클(@picklepharm)로 안내해 드릴게요.";
+  d.classList.add("show");
+};
+
+document.getElementById("restartBtn").onclick = () => {
+  answers.fill(null);
+  submitted = false;
+  lock = false;
+  step = 0;
+  document.getElementById("inName").value = "";
+  document.getElementById("inContact").value = "";
+  document.getElementById("inNote").value = "";
+  renderStep();
+  window.scrollTo(0, 0);
+};
+
+renderStep();
+</script>
+</body>
+</html>
